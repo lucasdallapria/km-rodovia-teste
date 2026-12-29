@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste de GPS</title>
+<style>body{font:20px system-ui,sans-serif;margin:20px}button{width:100%;padding:18px;font-size:20px}pre{white-space:pre-wrap;word-break:break-all}</style>
+</head><body>
+<h2>Teste de GPS</h2>
+<button id="b">Testar GPS</button>
+<pre id="s"></pre>
+<script>
+const s = document.getElementById('s');
+const base = 'Aberto como: ' + location.protocol + '\nContexto seguro: ' + (isSecureContext ? 'sim' : 'não') + '\n\n';
+s.textContent = base;
+let id, n = 0;
+document.getElementById('b').onclick = () => {
+  if (!navigator.geolocation) { s.textContent = base + 'FALHOU: navegador sem GPS'; return; }
+  if (id !== undefined) navigator.geolocation.clearWatch(id);
+  s.textContent = base + 'Aguardando...';
+  id = navigator.geolocation.watchPosition(
+    p => s.textContent = base + 'FUNCIONOU\nLeitura ' + (++n) + '\nPrecisão: ±' + Math.round(p.coords.accuracy) + ' m\nHora: ' + new Date(p.timestamp).toLocaleTimeString('pt-BR'),
+    e => s.textContent = base + 'FALHOU (código ' + e.code + '): ' + e.message,
+    { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+};
+</script>
+</body></html>
